@@ -108,9 +108,9 @@ const Friends = () => {
                                 <UserCard
                                     key={friend.id}
                                     user={friend}
-                                    actionLabel="Message"
+                                    actionLabel="Chat"
                                     actionStyle="secondary"
-                                    onAction={() => alert('Chat feature coming soon!')}
+                                    onAction={(user) => navigate(`/chat/${user.id}`)}
                                 />
                             ))}
                         </div>

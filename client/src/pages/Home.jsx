@@ -1,9 +1,30 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import { useNavigate } from 'react-router-dom';
+import StoryRing from '../components/StoryRing';
+import CreateStory from '../components/CreateStory';
+import { getActiveStories } from '../services/storyService';
 
 const Home = () => {
     const navigate = useNavigate();
+    const [currentUser, setCurrentUser] = useState(null);
+    const [showCreateStory, setShowCreateStory] = useState(false);
+    const [stories, setStories] = useState([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            setCurrentUser(user);
+
+            try {
+                const storiesData = await getActiveStories();
+                setStories(storiesData);
+            } catch (error) {
+                console.error('Error fetching stories:', error);
+            }
+        };
+        fetchData();
+    }, []);
 
     const handleLogout = async () => {
         await supabase.auth.signOut();
@@ -43,6 +64,33 @@ const Home = () => {
                 <div className="mb-8 animate-fadeIn">
                     <h2 className="text-3xl font-bold text-white mb-2">Welcome Back!</h2>
                     <p className="text-white/80">Connect with friends and share your moments</p>
+                </div>
+
+                {/* Stories Carousel */}
+                <div className="mb-8">
+                    <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                        {/* Add Story Button */}
+                        <div className="flex flex-col items-center gap-2 cursor-pointer" onClick={() => setShowCreateStory(true)}>
+                            <div className="story-ring animate-pulse">
+                                <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center">
+                                    <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <p className="text-xs text-white font-medium">Your Story</p>
+                        </div>
+
+                        {/* Story Rings */}
+                        {stories.map((story) => (
+                            <StoryRing
+                                key={story.id}
+                                user={story.user}
+                                hasStory={true}
+                                onClick={() => alert('Story viewer coming soon!')}
+                            />
+                        ))}
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -100,6 +148,18 @@ const Home = () => {
                     </div>
                 </div>
             </div>
+
+            {/* Create Story Modal */}
+            {showCreateStory && (
+                <CreateStory
+                    userId={currentUser?.id}
+                    onClose={() => setShowCreateStory(false)}
+                    onSuccess={async () => {
+                        const storiesData = await getActiveStories();
+                        setStories(storiesData);
+                    }}
+                />
+            )}
         </div>
     );
 };

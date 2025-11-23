@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import FindUsers from './pages/FindUsers';
 import Friends from './pages/Friends';
 import Profile from './pages/Profile';
+import Chat from './pages/Chat';
 import { supabase } from './supabaseClient';
 
 // Simple Auth Guard
@@ -70,6 +71,14 @@ function App() {
           element={
             <PrivateRoute>
               <Profile />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/chat/:friendId"
+          element={
+            <PrivateRoute>
+              <Chat />
             </PrivateRoute>
           }
         />
