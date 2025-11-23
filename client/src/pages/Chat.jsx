@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
+import io from 'socket.io-client';
 
 const Chat = () => {
     const { friendId } = useParams();
@@ -10,7 +11,9 @@ const Chat = () => {
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const [loading, setLoading] = useState(true);
+    const [isTyping, setIsTyping] = useState(false);
     const messagesEndRef = useRef(null);
+    const socketRef = useRef(null);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -38,6 +41,31 @@ const Chat = () => {
                     .order('created_at', { ascending: true });
 
                 setMessages(messagesData || []);
+
+                // Initialize Socket.IO
+                socketRef.current = io('http://localhost:3001');
+
+                // Join chat room
+                socketRef.current.emit('join-chat', { userId: user.id, friendId });
+
+                // Listen for new messages
+                socketRef.current.on('receive-message', (message) => {
+                    if (
+                        (message.sender_id === user.id && message.receiver_id === friendId) ||
+                        (message.sender_id === friendId && message.receiver_id === user.id)
+                    ) {
+                        setMessages(prev => [...prev, message]);
+                    }
+                });
+
+                // Listen for typing indicator
+                socketRef.current.on('user-typing', ({ userId }) => {
+                    if (userId === friendId) {
+                        setIsTyping(true);
+                        setTimeout(() => setIsTyping(false), 3000);
+                    }
+                });
+
             } catch (error) {
                 console.error('Error fetching data:', error);
             } finally {
@@ -46,28 +74,49 @@ const Chat = () => {
         };
 
         fetchData();
+
+        return () => {
+            if (socketRef.current) {
+                socketRef.current.disconnect();
+            }
+        };
     }, [friendId, navigate]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
 
+    const handleTyping = () => {
+        if (socketRef.current) {
+            socketRef.current.emit('typing', { userId: currentUser.id, friendId });
+        }
+    };
+
     const handleSend = async (e) => {
         e.preventDefault();
         if (!newMessage.trim() || !currentUser) return;
 
         try {
+            const messageData = {
+                sender_id: currentUser.id,
+                receiver_id: friendId,
+                text: newMessage,
+                created_at: new Date().toISOString()
+            };
+
+            // Save to database
             const { data, error } = await supabase
                 .from('messages')
-                .insert([{
-                    sender_id: currentUser.id,
-                    receiver_id: friendId,
-                    text: newMessage
-                }])
+                .insert([messageData])
                 .select()
                 .single();
 
             if (error) throw error;
+
+            // Emit via Socket.IO for real-time delivery
+            if (socketRef.current) {
+                socketRef.current.emit('send-message', data);
+            }
 
             setMessages([...messages, data]);
             setNewMessage('');

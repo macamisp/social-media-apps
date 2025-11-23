@@ -39,13 +39,21 @@ const getUserProfile = async (req, res) => {
 
 const updateProfile = async (req, res) => {
     const { id } = req.params;
-    const { name, bio, profile_image } = req.body;
+    const { name, bio, profile_image, cover_image } = req.body;
     try {
+        const updateData = {};
+        if (name !== undefined) updateData.name = name;
+        if (bio !== undefined) updateData.bio = bio;
+        if (profile_image !== undefined) updateData.profile_image = profile_image;
+        if (cover_image !== undefined) updateData.cover_image = cover_image;
+
         const { data, error } = await supabase
             .from('users')
-            .update({ name, bio, profile_image })
+            .update(updateData)
             .eq('id', id)
+            .select()
             .single();
+
         if (error) throw error;
         res.status(200).json(data);
     } catch (error) {
