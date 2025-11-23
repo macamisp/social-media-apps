@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+import colors from 'tailwindcss/colors';
 export default {
     content: [
         "./index.html",
@@ -7,6 +8,7 @@ export default {
     theme: {
         extend: {
             colors: {
+                ...colors,
                 primary: '#2563EB',
                 secondary: '#10B981',
                 dark: '#111827',

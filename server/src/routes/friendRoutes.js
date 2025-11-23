@@ -1,3 +1,4 @@
+const express = require('express');
 const { sendFriendRequest, acceptFriendRequest, getFriends, getPendingRequests } = require('../controllers/friendController');
 
 const router = express.Router();
