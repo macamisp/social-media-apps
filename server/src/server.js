@@ -12,9 +12,15 @@ app.use(cors());
 app.use(express.json());
 
 // Initialize Supabase Client
-const supabaseUrl = 'https://ffrnguzefggwyaeonvlo.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmcm5ndXplZmdnd3lhZW9udmxvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM4Njg5NDgsImV4cCI6MjA3OTQ0NDk0OH0.PpCvlhvOgxcm7jYUYS2H98ICoW2TNaHEAiBCm9fn88k';
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_KEY;
 const supabase = createClient(supabaseUrl, supabaseKey);
+
+const userRoutes = require('./routes/userRoutes');
+const friendRoutes = require('./routes/friendRoutes');
+
+app.use('/api/users', userRoutes);
+app.use('/api/friends', friendRoutes);
 
 const server = http.createServer(app);
 const io = new Server(server, {
