@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { auth, db } from '../firebase';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { supabase } from '../supabaseClient';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Register = () => {
@@ -13,20 +11,34 @@ const Register = () => {
     const handleRegister = async (e) => {
         e.preventDefault();
         try {
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            const user = userCredential.user;
-
-            // Save user to Firestore
-            await setDoc(doc(db, "users", user.uid), {
-                uid: user.uid,
-                name,
+            const { data, error } = await supabase.auth.signUp({
                 email,
-                profileImage: "",
-                bio: "",
-                friends: []
+                password,
             });
 
-            navigate('/');
+            if (error) throw error;
+
+            const user = data.user;
+
+            if (user) {
+                // Save user to Supabase "users" table
+                const { error: dbError } = await supabase
+                    .from('users')
+                    .insert([
+                        {
+                            id: user.id,
+                            name,
+                            email,
+                            profile_image: "",
+                            bio: "",
+                        }
+                    ]);
+
+                if (dbError) throw dbError;
+            }
+
+            alert('Registration successful! Please check your email for verification.');
+            navigate('/login');
         } catch (error) {
             console.error(error);
             alert(error.message);

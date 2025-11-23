@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { auth } from '../firebase';
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { supabase } from '../supabaseClient';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Login = () => {
@@ -11,7 +10,12 @@ const Login = () => {
     const handleLogin = async (e) => {
         e.preventDefault();
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            const { error } = await supabase.auth.signInWithPassword({
+                email,
+                password,
+            });
+
+            if (error) throw error;
             navigate('/');
         } catch (error) {
             console.error(error);
@@ -20,10 +24,11 @@ const Login = () => {
     };
 
     const handleGoogleLogin = async () => {
-        const provider = new GoogleAuthProvider();
         try {
-            await signInWithPopup(auth, provider);
-            navigate('/');
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+            });
+            if (error) throw error;
         } catch (error) {
             console.error(error);
             alert(error.message);

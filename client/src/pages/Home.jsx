@@ -1,13 +1,12 @@
 import React from 'react';
-import { auth } from '../firebase';
-import { signOut } from 'firebase/auth';
+import { supabase } from '../supabaseClient';
 import { useNavigate } from 'react-router-dom';
 
 const Home = () => {
     const navigate = useNavigate();
 
     const handleLogout = async () => {
-        await signOut(auth);
+        await supabase.auth.signOut();
         navigate('/login');
     };
 
