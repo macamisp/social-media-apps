@@ -1,5 +1,5 @@
 const express = require('express');
-const { getAllUsers, getUserProfile } = require('../controllers/userController');
+const { getAllUsers, getUserProfile, updateProfile } = require('../controllers/userController');
 
 const router = express.Router();
 
