@@ -19,9 +19,13 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 const userRoutes = require('./routes/userRoutes');
 const friendRoutes = require('./routes/friendRoutes');
+const reelRoutes = require('./routes/reelRoutes');
+const storyRoutes = require('./routes/storyRoutes');
 
 app.use('/api/users', userRoutes);
 app.use('/api/friends', friendRoutes);
+app.use('/api/reels', reelRoutes);
+app.use('/api/stories', storyRoutes);
 
 const server = http.createServer(app);
 const io = new Server(server, {
